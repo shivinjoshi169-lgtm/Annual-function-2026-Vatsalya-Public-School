@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>NINAD · Vatsalya Public School</title>
-<meta name="description" content="Live event flow, photos & videos, and feedback for NINAD — Vatsalya Public School's annual function." />
+<meta name="description" content="Photos & videos and feedback for NINAD — Vatsalya Public School's annual function." />
 
 <!-- ===================== FONTS ===================== -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -73,17 +73,6 @@
 
   .gold-line { background: linear-gradient(90deg, transparent, #D4AF37, transparent); height: 1px; }
 
-  .pulse-dot { position: relative; }
-  .pulse-dot::after {
-    content: ""; position: absolute; inset: -4px; border-radius: 9999px;
-    border: 2px solid currentColor; opacity: .7;
-    animation: ping 1.6s cubic-bezier(0,0,.2,1) infinite;
-  }
-  @keyframes ping { 75%, 100% { transform: scale(2); opacity: 0; } }
-
-  .live-breathe { animation: breathe 2.2s ease-in-out infinite; }
-  @keyframes breathe { 0%,100%{opacity:1} 50%{opacity:.35} }
-
   .sk { position: relative; overflow: hidden; background: rgba(250,248,245,0.08); border-radius: 14px; }
   .sk::after {
     content:""; position:absolute; inset:0; transform: translateX(-100%);
@@ -125,8 +114,7 @@
   <!-- ============ TAB NAV ============ -->
   <nav class="relative z-10 px-4">
     <div class="glass mx-auto max-w-2xl rounded-2xl p-1.5 flex gap-1.5">
-      <button data-tab="flow"     class="tab flex-1 py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Event Flow</button>
-      <button data-tab="gallery"  class="tab flex-1 py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold transition text-cream/70">Photos &amp; Videos</button>
+      <button data-tab="gallery"  class="tab flex-1 py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold transition">Photos &amp; Videos</button>
       <button data-tab="feedback" class="tab flex-1 py-3 px-2 rounded-xl text-xs sm:text-sm font-semibold transition text-cream/70">Feedback</button>
     </div>
   </nav>
@@ -134,38 +122,15 @@
   <!-- ============ MAIN ============ -->
   <main class="relative z-10 mx-auto max-w-2xl px-4 py-6 pb-20">
 
-    <!-- ---------- TAB 1: LIVE EVENT FLOW ---------- -->
-    <section id="panel-flow" class="tab-panel">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="font-serifx text-xl text-cream">Live Event Flow</h2>
-        <div class="flex items-center gap-2 text-[11px]">
-          <span id="liveDot" class="pulse-dot inline-block w-2 h-2 rounded-full bg-emerald-400 text-emerald-400"></span>
-          <span id="liveLabel" class="text-cream/70">Connecting…</span>
-          <button id="refreshStatus" title="Refresh now" class="ml-1 rounded-lg px-2 py-1 bg-navy-600/60 border border-gold/20 hover:bg-navy-600 transition">⟳</button>
-        </div>
-      </div>
-
-      <!-- Current Live Performance Spotlight -->
-      <div id="nowPlayingWrap" class="mb-6"></div>
-
-      <!-- Full Event Lineup -->
-      <h3 class="text-xs font-semibold uppercase tracking-widest text-gold/80 mb-3">Full Program Schedule</h3>
-      <div id="flowList" class="space-y-3">
-        <div class="sk h-20"></div>
-        <div class="sk h-20"></div>
-        <div class="sk h-20"></div>
-      </div>
-    </section>
-
-    <!-- ---------- TAB 2: GALLERY ---------- -->
-    <section id="panel-gallery" class="tab-panel hidden">
+    <!-- ---------- TAB 1: GALLERY ---------- -->
+    <section id="panel-gallery" class="tab-panel">
       <div id="galleryWrap">
         <div class="sk h-40 mb-3"></div>
         <div class="sk h-24"></div>
       </div>
     </section>
 
-    <!-- ---------- TAB 3: FEEDBACK ---------- -->
+    <!-- ---------- TAB 2: FEEDBACK ---------- -->
     <section id="panel-feedback" class="tab-panel hidden">
       <div class="glass-light text-navy rounded-2xl p-5 sm:p-7">
         <h2 class="font-serifx text-2xl text-navy">Share Your Feedback</h2>
@@ -240,7 +205,6 @@ const SUPABASE_URL      = 'https://hpqqtgewobddztzysaaf.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwcXF0Z2V3b2JkZHp0enlzYWFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MjA0MTcsImV4cCI6MjExMTA5NjQxN30.QFVIh1ykoMZW6On_XxdK-SifcI9JtdykFpnCNrawC84';
 
 let sb = null;
-let eventFlow = [];
 let classes = [];
 let settings = null;
 let channel = null;
@@ -269,122 +233,6 @@ function safeUrl(raw) {
   if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
   try { const parsed = new URL(u); return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : ''; }
   catch { return ''; }
-}
-
-function setLive(state) {
-  const dot = $('#liveDot'), label = $('#liveLabel');
-  dot.classList.remove('pulse-dot');
-  if (state === 'live')      { dot.className = 'pulse-dot inline-block w-2 h-2 rounded-full bg-emerald-400 text-emerald-400'; label.textContent = 'Live updates active'; }
-  else if (state === 'conn') { dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 live-breathe';                 label.textContent = 'Connecting…'; }
-  else                       { dot.className = 'inline-block w-2 h-2 rounded-full bg-red-400 live-breathe';                   label.textContent = 'Offline — tap ⟳'; }
-}
-
-function parseTimeToMinutes(timeStr) {
-  if (!timeStr) return 18 * 60;
-  const parts = timeStr.split(':');
-  return (parseInt(parts[0]) || 0) * 60 + (parseInt(parts[1]) || 0);
-}
-
-function formatMinutesToTime(totalMins) {
-  totalMins = ((totalMins % (24 * 60)) + (24 * 60)) % (24 * 60);
-  let h = Math.floor(totalMins / 60);
-  let m = totalMins % 60;
-  let hour12 = h % 12 === 0 ? 12 : h % 12;
-  let ampm = h >= 12 ? 'PM' : 'AM';
-  let minStr = m < 10 ? '0' + m : m;
-  return `${hour12}:${minStr} ${ampm}`;
-}
-
-function renderEventFlow() {
-  const spotlight = $('#nowPlayingWrap');
-  const list = $('#flowList');
-  spotlight.innerHTML = '';
-  list.innerHTML = '';
-
-  const liveItem = eventFlow.find(item => item.status === 'Live on Stage');
-
-  if (liveItem) {
-    const card = document.createElement('div');
-    card.className = 'glass rounded-2xl p-6 border-2 border-emerald-400/50 bg-emerald-500/[0.06] fade-in relative overflow-hidden';
-
-    const badge = document.createElement('div');
-    badge.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold tracking-wider uppercase';
-    const dot = document.createElement('span');
-    dot.className = 'pulse-dot w-2 h-2 rounded-full bg-emerald-400 text-emerald-400';
-    const bTxt = document.createElement('span');
-    bTxt.textContent = 'Now Performing on Stage';
-    badge.append(dot, bTxt);
-
-    const title = document.createElement('h3');
-    title.className = 'font-serifx text-2xl sm:text-3xl text-cream mt-3';
-    title.textContent = liveItem.title;
-
-    const perf = document.createElement('p');
-    perf.className = 'text-gold font-medium text-sm mt-1.5 flex items-center gap-1.5';
-    perf.textContent = '🎭 ' + (liveItem.performers || 'Participants');
-
-    card.append(badge, title, perf);
-    spotlight.appendChild(card);
-  } else {
-    const idle = document.createElement('div');
-    idle.className = 'glass rounded-2xl p-5 text-center text-cream/70 text-sm fade-in';
-    idle.textContent = '✨ Stay tuned! The next performance will begin shortly.';
-    spotlight.appendChild(idle);
-  }
-
-  if (!eventFlow.length) {
-    list.innerHTML = '<div class="glass rounded-2xl p-6 text-center text-cream/60 text-sm">Event schedule will be updated shortly.</div>';
-    return;
-  }
-
-  // TRAIN TRACKER CASCADING LOGIC
-  let runningMins = parseTimeToMinutes(settings?.event_start_time || '18:00');
-
-  eventFlow.forEach((item, idx) => {
-    const isLive = item.status === 'Live on Stage';
-    const isDone = item.status === 'Completed';
-    const duration = item.duration_mins || 10;
-
-    // If this performance has a locked actual_start_time (Completed or Live), anchor to it!
-    // Past performances stay frozen at their actual/original time; future ones cascade forward from the latest anchor.
-    if (item.actual_start_time) {
-      runningMins = parseTimeToMinutes(item.actual_start_time);
-    }
-
-    const startTimeFormatted = formatMinutesToTime(runningMins);
-    runningMins += duration;
-
-    const row = document.createElement('div');
-    row.className = 'rounded-2xl p-4 border transition flex items-center justify-between gap-3 ' +
-      (isLive ? 'bg-emerald-500/10 border-emerald-400/50 shadow-lg ring-2 ring-emerald-400/30'
-      : isDone ? 'glass border-white/10 opacity-75'
-      : 'glass border-gold/20');
-
-    const left = document.createElement('div');
-    left.className = 'flex items-start gap-3 min-w-0';
-
-    const num = document.createElement('div');
-    num.className = 'w-8 h-8 rounded-xl shrink-0 flex items-center justify-center text-xs font-bold ' +
-      (isLive ? 'bg-emerald-400 text-navy'
-      : isDone ? 'bg-white/10 text-cream/50'
-      : 'bg-gold/15 text-gold border border-gold/30');
-    num.textContent = isDone ? '✓' : String(idx + 1);
-
-    const info = document.createElement('div');
-    info.className = 'min-w-0';
-    const t = document.createElement('div');
-    t.className = 'font-semibold text-sm sm:text-base ' + (isLive ? 'text-emerald-300 font-bold' : isDone ? 'text-cream/70' : 'text-cream');
-    t.textContent = item.title;
-
-    const sub = document.createElement('div');
-    sub.className = 'text-xs text-cream/60 mt-0.5 flex items-center gap-2 flex-wrap';
-    sub.innerHTML = `<span>🎭 ${item.performers}</span> • <span class="${isLive ? 'text-emerald-300 font-semibold' : 'text-gold'}">🕒 ${startTimeFormatted}</span>`;
-
-    info.append(t, sub);
-    left.append(num, info);
-    row.append(left);
-    list.appendChild(row);
-  });
 }
 
 function renderGallery() {
@@ -465,43 +313,35 @@ function mediaCard(icon, title, subtitle, url) {
 async function fetchAll() {
   if (!sb) return;
   try {
-    const [fRes, cRes, sRes] = await Promise.all([
-      sb.from('event_flow').select('*').order('sort_order', { ascending: true }),
+    const [cRes, sRes] = await Promise.all([
       sb.from('class_data').select('*').order('sort_order', { ascending: true }),
       sb.from('event_settings').select('*').eq('id', 1).single(),
     ]);
-    if (fRes.error) throw fRes.error;
     if (cRes.error) throw cRes.error;
     if (sRes.error) throw sRes.error;
 
-    eventFlow = fRes.data || [];
-    classes   = cRes.data || [];
-    settings  = sRes.data || null;
+    classes  = cRes.data || [];
+    settings = sRes.data || null;
 
-    renderEventFlow();
     renderGallery();
     populateFeedbackClasses();
   } catch (e) {
     console.error('[Ninad] fetch error', e);
-    toast('Could not load latest data. Tap ⟳ to retry.', 'err');
+    toast('Could not load latest data. Please refresh.', 'err');
   }
 }
 
 function subscribeRealtime() {
   if (!sb) return;
-  setLive('conn');
   if (channel) { try { sb.removeChannel(channel); } catch {} channel = null; }
 
   channel = sb.channel('Ninad-public')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'event_flow' },     () => fetchAll())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'class_data' },     () => fetchAll())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'event_settings' }, () => fetchAll())
     .subscribe((status) => {
       if (status === 'SUBSCRIBED') {
-        setLive('live');
         reconnectDelay = 2000;
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-        setLive('off');
         scheduleReconnect();
       }
     });
@@ -552,9 +392,9 @@ function initFeedback() {
     const cls  = $('#fbClass').value;
     const msg  = $('#fbMsg').value.trim();
 
-    if (!cls)            { toast('Please select your child\'s class.', 'warn'); return; }
+    if (!cls)             { toast('Please select your child\'s class.', 'warn'); return; }
     if (fbRating < 1)    { toast('Please tap a star rating.', 'warn'); return; }
-    if (!msg)            { toast('Please write a short message.', 'warn'); return; }
+    if (!msg)             { toast('Please write a short message.', 'warn'); return; }
     if (Date.now() < fbCooldownUntil) { toast('Please wait a few seconds before submitting again.', 'warn'); return; }
 
     const btn = $('#fbSubmit');
@@ -594,20 +434,18 @@ function initTabs() {
       $(`#panel-${name}`).classList.remove('hidden');
     });
   });
-  $('.tab[data-tab="flow"]').click();
+  $('.tab[data-tab="gallery"]').click();
 }
 
 function boot() {
   initTabs();
   initFeedback();
-  $('#refreshStatus').addEventListener('click', () => { fetchAll(); subscribeRealtime(); toast('Refreshing…'); });
 
   const configured = SUPABASE_URL && SUPABASE_ANON_KEY &&
     !SUPABASE_URL.includes('YOUR_SUPABASE') && !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
 
   if (!configured) {
     $('#configBanner').classList.remove('hidden');
-    setLive('off');
     return;
   }
 
