@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>NINAD · Vatsalya Public School</title>
-<meta name="description" content="Photos & videos and feedback for NINAD — Vatsalya Public School's annual function." />
+<meta name="description" content="Official Photos & Videos and feedback for NINAD — Vatsalya Public School's annual function." />
 
 <!-- ===================== FONTS ===================== -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -125,8 +125,7 @@
     <!-- ---------- TAB 1: GALLERY ---------- -->
     <section id="panel-gallery" class="tab-panel">
       <div id="galleryWrap">
-        <div class="sk h-40 mb-3"></div>
-        <div class="sk h-24"></div>
+        <div class="sk h-48 mb-3"></div>
       </div>
     </section>
 
@@ -239,7 +238,7 @@ function renderGallery() {
   const wrap = $('#galleryWrap');
   wrap.innerHTML = '';
 
-  if (!settings) { wrap.innerHTML = '<div class="sk h-40"></div>'; return; }
+  if (!settings) { wrap.innerHTML = '<div class="sk h-48"></div>'; return; }
 
   if (!settings.is_released) {
     const card = document.createElement('div');
@@ -255,59 +254,42 @@ function renderGallery() {
     return;
   }
 
-  const secA = document.createElement('div');
-  secA.className = 'fade-in';
-  const aTitle = document.createElement('h2'); aTitle.className = 'font-serifx text-xl text-cream mb-3'; aTitle.textContent = 'Performances & Highlights';
-  secA.appendChild(aTitle);
-  const aGrid = document.createElement('div'); aGrid.className = 'grid sm:grid-cols-2 gap-3';
-  aGrid.appendChild(mediaCard('🎼', 'Music & Act', 'All classes combined', safeUrl(settings.music_act_drive_url)));
-  aGrid.appendChild(mediaCard('✨', 'Event Highlights', 'Best moments of Ninad', safeUrl(settings.highlights_drive_url)));
-  secA.appendChild(aGrid);
-  wrap.appendChild(secA);
+  const driveUrl = safeUrl(settings.highlights_drive_url) || safeUrl(settings.music_act_drive_url);
 
-  const secB = document.createElement('div');
-  secB.className = 'fade-in mt-7';
-  const bTitle = document.createElement('h2'); bTitle.className = 'font-serifx text-xl text-cream mb-3'; bTitle.textContent = 'Class-Wise Dance Performances';
-  secB.appendChild(bTitle);
-  const bGrid = document.createElement('div'); bGrid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2.5';
-  classes.forEach(c => {
-    const url = safeUrl(c.dance_drive_url);
-    const btn = document.createElement('button');
-    btn.className = 'rounded-xl py-3.5 px-2 text-sm font-semibold border transition ' +
-      (url ? 'bg-navy-600/60 text-cream border-gold/25 hover:border-gold hover:bg-navy-600'
-           : 'bg-navy-600/30 text-cream/45 border-white/5');
-    btn.textContent = c.class_name;
-    btn.addEventListener('click', () => {
-      if (url) window.open(url, '_blank', 'noopener,noreferrer');
-      else toast(`${c.class_name} dance folder is uploading soon.`, 'warn');
-    });
-    bGrid.appendChild(btn);
-  });
-  secB.appendChild(bGrid);
-  wrap.appendChild(secB);
-}
+  const card = document.createElement('div');
+  card.className = 'glass rounded-3xl p-8 sm:p-10 text-center border border-gold/35 fade-in relative overflow-hidden';
 
-function mediaCard(icon, title, subtitle, url) {
-  const el = document.createElement(url ? 'a' : 'div');
-  el.className = 'glass rounded-2xl p-5 flex items-center gap-4 transition ' +
-    (url ? 'hover:border-gold/60 hover:bg-white/[0.07] cursor-pointer' : 'opacity-80');
-  if (url) { el.href = url; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
-  const ic = document.createElement('div'); ic.className = 'text-3xl'; ic.textContent = icon;
-  const box = document.createElement('div'); box.className = 'min-w-0';
-  const t = document.createElement('div'); t.className = 'font-semibold text-cream'; t.textContent = title;
-  const s = document.createElement('div'); s.className = 'text-cream/55 text-xs'; s.textContent = subtitle;
-  box.append(t, s);
-  el.append(ic, box);
-  if (!url) {
-    const b = document.createElement('span');
-    b.className = 'ml-auto shrink-0 text-[10px] px-2 py-1 rounded-full bg-white/10 text-cream/60';
-    b.textContent = 'Uploading Soon';
-    el.appendChild(b);
+  const glow = document.createElement('div');
+  glow.className = 'pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-gold/10 blur-3xl';
+
+  const iconWrap = document.createElement('div');
+  iconWrap.className = 'mx-auto w-16 h-16 rounded-2xl bg-gold/15 border border-gold/35 flex items-center justify-center text-3xl shadow-inner';
+  iconWrap.textContent = '📸';
+
+  const title = document.createElement('h2');
+  title.className = 'font-serifx text-2xl sm:text-3xl text-cream mt-5';
+  title.textContent = 'Photos & Videos';
+
+  const sub = document.createElement('p');
+  sub.className = 'text-cream/70 text-sm max-w-md mx-auto mt-2 leading-relaxed';
+  sub.textContent = 'Tap below to open the official NINAD gallery folder and view class-wise photos and videos.';
+
+  const btn = document.createElement(driveUrl ? 'a' : 'button');
+  btn.className = 'mt-7 inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-gold text-navy font-bold text-sm sm:text-base tracking-wide shadow-[0_12px_30px_-8px_rgba(212,175,55,0.65)] hover:bg-gold-soft hover:scale-[1.02] active:scale-[0.99] transition cursor-pointer';
+
+  if (driveUrl) {
+    btn.href = driveUrl;
+    btn.target = '_blank';
+    btn.rel = 'noopener noreferrer';
   } else {
-    const arr = document.createElement('span'); arr.className = 'ml-auto shrink-0 text-gold'; arr.textContent = '↗';
-    el.appendChild(arr);
+    btn.type = 'button';
+    btn.addEventListener('click', () => toast('Drive link is being updated. Please check back shortly.', 'warn'));
   }
-  return el;
+
+  btn.innerHTML = `<span>Photos &amp; Videos</span><span class="text-lg leading-none">↗</span>`;
+
+  card.append(glow, iconWrap, title, sub, btn);
+  wrap.appendChild(card);
 }
 
 async function fetchAll() {
